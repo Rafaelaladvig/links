@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rafaela Ladvig · Consultoria Financeira</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { min-height: 100%; min-height: 100dvh; font-family: 'Poppins', sans-serif; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  .container { max-width: 480px; margin: 0 auto; padding: 3.5rem 1.5rem 4rem; display: flex; flex-direction: column; align-items: center; position: relative; z-index: 1; }
+  body::before { content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+  .avatar { width: 88px; height: 88px; border-radius: 50%; border: 2.5px solid rgba(249,245,240,0.25); overflow: hidden; margin-bottom: 1.2rem; box-shadow: 0 4px 24px rgba(0,0,0,0.2); background: rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; font-size: 2rem; }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+  .name { font-size: 1.7rem; font-weight: 400; text-align: center; margin-bottom: 0.3rem; }
+  .handle { font-size: 0.75rem; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; opacity: 0.5; margin-bottom: 0.9rem; }
+  .bio { font-size: 0.84rem; font-weight: 300; text-align: center; line-height: 1.7; max-width: 320px; margin-bottom: 2.5rem; opacity: 0.7; }
+  .divider { width: 32px; height: 1px; background: rgba(255,255,255,0.2); margin-bottom: 2rem; }
+  .links { width: 100%; display: flex; flex-direction: column; gap: 0.85rem; }
+  .link-card { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.3rem; text-decoration: none; transition: transform 0.15s, opacity 0.2s; }
+  .link-card:hover { transform: translateY(-2px); opacity: 0.9; }
+  .link-card:active { transform: translateY(0); }
+  .link-icon { width: 40px; height: 40px; border-radius: 8px; background: rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .link-text { flex: 1; }
+  .link-title { font-size: 0.88rem; font-weight: 500; }
+  .link-sub { font-size: 0.72rem; font-weight: 300; opacity: 0.6; margin-top: 0.1rem; }
+  .link-arrow { opacity: 0.4; flex-shrink: 0; }
+  .footer { margin-top: 3rem; text-align: center; opacity: 0.25; font-size: 0.85rem; font-style: italic; }
+  .skeleton { background: rgba(255,255,255,0.1); border-radius: 8px; animation: pulse 1.5s ease-in-out infinite; }
+  .skeleton-avatar { width: 88px; height: 88px; border-radius: 50%; margin-bottom: 1.2rem; }
+  .skeleton-line { height: 14px; margin-bottom: 0.6rem; }
+  @keyframes pulse { 0%,100%{opacity:0.3} 50%{opacity:0.6} }
+</style>
+</head>
+<body>
+<div class="container" id="container">
+  <div class="skeleton skeleton-avatar"></div>
+  <div class="skeleton skeleton-line" style="width:160px"></div>
+  <div class="skeleton skeleton-line" style="width:100px;margin-bottom:2rem"></div>
+</div>
+<script>
+const SB_URL = 'https://ceqvwrzyqjpxvekapqto.supabase.co';
+const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNlcXZ3cnp5cWpweHZla2FwcXRvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDU1MDUsImV4cCI6MjA5NzgyMTUwNX0.IJZlL7UT07KHHDRMpkkMShWIVQfQgcbZjSxWtpF3VvU';
+const HDR = { 'Content-Type':'application/json','apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY };
+
+const ICONS = {
+  quiz:`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>`,
+  lucrei:`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/><path d="M7 8l3 3 2-2 3 3"/></svg>`,
+  whatsapp:`<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.374 0 0 5.373 0 12c0 2.12.554 4.114 1.522 5.85L.057 23.65a.75.75 0 0 0 .914.914l5.8-1.465A11.945 11.945 0 0 0 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.817 9.817 0 0 1-5.016-1.373l-.36-.214-3.723.94.957-3.624-.235-.374A9.818 9.818 0 0 1 2.182 12C2.182 6.58 6.58 2.182 12 2.182c5.422 0 9.818 4.398 9.818 9.818 0 5.421-4.396 9.818-9.818 9.818z"/></svg>`,
+  default:`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>`,
+};
+
+function applyEstilo(e) {
+  if (!e) return;
+  // Fundo
+  if (e.bgTipo === 'degradê' && e.bgCor2) {
+    document.body.style.background = `linear-gradient(${e.degradêDir||'to bottom'}, ${e.bgCor1}, ${e.bgCor2})`;
+  } else {
+    document.body.style.background = e.bgCor1 || '#3D5A3E';
+  }
+  // Fonte
+  if (e.fonte) {
+    document.body.style.fontFamily = `'${e.fonte}', ${e.fonte === 'Cormorant Garamond' ? 'serif' : 'sans-serif'}`;
+  }
+  // Cor do texto
+  if (e.txtCor) document.body.style.color = e.txtCor;
+}
+
+function getLinkStyle(l, e) {
+  if (!e) return 'background:rgba(249,245,240,0.07);border:1px solid rgba(249,245,240,0.12);border-radius:0';
+  const radius = e.btnRadius || '0px';
+  const txtCor = e.txtCor || '#F9F5F0';
+  if (l.destaque) return `background:#C4673A;border:1px solid #C4673A;border-radius:${radius};color:#fff`;
+  if (e.btnEstilo === 'outline') return `background:transparent;border:2px solid rgba(249,245,240,0.4);border-radius:${radius};color:${txtCor}`;
+  if (e.btnEstilo === 'sombra') return `background:rgba(249,245,240,0.1);border:none;box-shadow:3px 3px 0 rgba(0,0,0,0.25);border-radius:${radius};color:${txtCor}`;
+  return `background:rgba(249,245,240,0.07);border:1px solid rgba(249,245,240,0.15);border-radius:${radius};color:${txtCor}`;
+}
+
+async function loadPage() {
+  try {
+    const r = await fetch(`${SB_URL}/rest/v1/eurafa_pagina?id=eq.config`, { headers: HDR });
+    const rows = await r.json();
+    if (rows[0]) renderPage(rows[0]); else renderFallback();
+  } catch(e) { renderFallback(); }
+}
+
+function renderPage(cfg) {
+  const e = cfg.estilo || {};
+  applyEstilo(e);
+  const links = (cfg.links || []).filter(l => l.ativo !== false);
+  const fonte = e.fonte || 'Poppins';
+  const txtCor = e.txtCor || '#F9F5F0';
+
+  const avatar = cfg.foto_url
+    ? `<div class="avatar"><img src="${cfg.foto_url}" alt="${cfg.nome}"></div>`
+    : `<div class="avatar" style="background:rgba(255,255,255,0.1);color:${txtCor}">RL</div>`;
+
+  const linksHtml = links.map(l => `
+    <a class="link-card" href="${l.url}" target="_blank" rel="noopener" style="${getLinkStyle(l,e)}">
+      <div class="link-icon">${ICONS[l.id]||ICONS.default}</div>
+      <div class="link-text">
+        <div class="link-title" style="font-family:'${fonte}',sans-serif">${l.titulo}</div>
+        ${l.subtitulo?`<div class="link-sub">${l.subtitulo}</div>`:''}
+      </div>
+      <div class="link-arrow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg></div>
+    </a>`).join('');
+
+  document.getElementById('container').innerHTML = `
+    ${avatar}
+    <h1 class="name" style="font-family:'${fonte}',sans-serif;color:${txtCor}">${cfg.nome}</h1>
+    <p class="handle" style="color:${txtCor}">${cfg.handle}</p>
+    ${cfg.bio?`<p class="bio" style="color:${txtCor}">${cfg.bio}</p>`:''}
+    <div class="divider"></div>
+    <div class="links">${linksHtml}</div>
+    <div class="footer" style="font-family:'Cormorant Garamond',serif;color:${txtCor}">${cfg.nome} · Consultoria Financeira</div>`;
+
+  document.title = `${cfg.nome} · Consultoria Financeira`;
+}
+
+function renderFallback() {
+  document.body.style.background = '#3D5A3E';
+  document.getElementById('container').innerHTML = `
+    <div class="avatar">RL</div>
+    <h1 class="name" style="color:#F9F5F0">Rafaela Ladvig</h1>
+    <p class="handle" style="color:#F9F5F0">@eurafafinancas</p>
+    <div class="divider"></div>
+    <div class="links">
+      <a class="link-card" href="https://lucreiprospeccao.netlify.app" target="_blank" style="background:#C4673A;border:1px solid #C4673A;border-radius:0;color:#fff">
+        <div class="link-icon">${ICONS.quiz}</div>
+        <div class="link-text"><div class="link-title">Quero uma consultoria financeira</div></div>
+        <div class="link-arrow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg></div>
+      </a>
+    </div>`;
+}
+
+loadPage();
+</script>
+</body>
+</html>
